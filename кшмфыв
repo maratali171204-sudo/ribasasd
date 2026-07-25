@@ -1,4 +1,4 @@
--- РАБОЧАЯ ВЕРСИЯ ДЛЯ ИНЖЕКТОРА REAL (RIVALS ANTI-AIM)
+-- FATALITY.WIN // RIVALS CONTROLLED FLY ANTI-AIM (FIXED)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -6,32 +6,30 @@ local TweenService = game:GetService("TweenService")
 local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
 
--- Безопасный конфиг под Real API
 local AAConfig = {
     Enabled = false,
-    Radius = 15,
+    Radius = 16,
     Way = "Random",
-    VisualCircle = true
+    VisualCircle = true,
+    FlySpeed = 30
 }
 
--- Математический массив углов (Ways)
-local DynamicallyCalculatedAngles = {}
+local ComputedAngles = {}
 local function recalculateWays(radius)
-    table.clear(DynamicallyCalculatedAngles)
+    table.clear(ComputedAngles)
     local pointsCount = math.clamp(math.floor(radius * 2.5), 16, 72)
     for i = 1, pointsCount do
-        local angle = (i / pointsCount) * math.pi * 2
-        table.insert(DynamicallyCalculatedAngles, angle)
+        table.insert(ComputedAngles, (i / pointsCount) * math.pi * 2)
     end
 end
 recalculateWays(AAConfig.Radius)
 
--- ОБОХОД БЛОКИРОВКИ РИСОВАНИЯ UI: Выводим меню строго в PlayerGui игрока
+-- Создание GUI в PlayerGui игрока
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "Real_Fatality_Mascot"
+ScreenGui.Name = "Fatality_Fly_AA"
+ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
--- Главное окно
 local MainFrame = Instance.new("Frame")
 MainFrame.Size = UDim2.new(0, 320, 0, 150)
 MainFrame.Position = UDim2.new(0.4, 0, 0.4, 0)
@@ -47,32 +45,28 @@ MainCorner.Parent = MainFrame
 
 local UIStroke = Instance.new("UIStroke")
 UIStroke.Thickness = 1.5
-UIStroke.Color = Color3.fromRGB(255, 85, 0) -- Фирменный оранжевый Fatality
+UIStroke.Color = Color3.fromRGB(255, 85, 0)
 UIStroke.Transparency = 0.2
 UIStroke.Parent = MainFrame
 
--- ЛЕГЕНДАРНЫЙ BOYKISSER В ВЕРХНЕМ ЛЕВОМ УГЛУ
 local BoykisserIcon = Instance.new("ImageLabel")
-BoykisserIcon.Name = "BoykisserIcon"
 BoykisserIcon.Size = UDim2.new(0, 24, 0, 24)
 BoykisserIcon.Position = UDim2.new(0, 10, 0, 8)
 BoykisserIcon.BackgroundTransparency = 1
-BoykisserIcon.Image = "rbxassetid://14436573831" -- Проверенный ID кота
+BoykisserIcon.Image = "rbxassetid://14436573831"
 BoykisserIcon.Parent = MainFrame
 
--- Заголовок чита
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, -50, 0, 30)
 Title.Position = UDim2.new(0, 40, 0, 5)
 Title.BackgroundTransparency = 1
 Title.Font = Enum.Font.GothamBold
-Title.Text = "fatality.win // RIVALS AA"
+Title.Text = "fatality.win // CONTROLLED FLY AA"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.TextSize = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = MainFrame
 
--- Кнопка активации
 local ToggleRow = Instance.new("Frame")
 ToggleRow.Size = UDim2.new(1, -24, 0, 45)
 ToggleRow.Position = UDim2.new(0, 12, 0, 50)
@@ -93,7 +87,6 @@ MainButton.TextSize = 11
 MainButton.TextXAlignment = Enum.TextXAlignment.Left
 MainButton.Parent = ToggleRow
 
--- Кнопка настроек Три Точки (...)
 local DotButton = Instance.new("TextButton")
 DotButton.Size = UDim2.new(0, 32, 0, 26)
 DotButton.Position = UDim2.new(1, -40, 0.5, -13)
@@ -108,7 +101,6 @@ local DotCorner = Instance.new("UICorner")
 DotCorner.CornerRadius = UDim.new(0, 4)
 DotCorner.Parent = DotButton
 
--- КРАСИВОЕ ПОДМЕНЮ (Открывается под основным GUI)
 local SubMenu = Instance.new("Frame")
 SubMenu.Size = UDim2.new(0, 240, 0, 160)
 SubMenu.Position = UDim2.new(0, 40, 0, 160)
@@ -126,7 +118,6 @@ SubStroke.Thickness = 1
 SubStroke.Color = Color3.fromRGB(45, 48, 60)
 SubStroke.Parent = SubMenu
 
--- Настройки Радиуса
 local RadLabel = Instance.new("TextLabel")
 RadLabel.Size = UDim2.new(0, 100, 0, 30)
 RadLabel.Position = UDim2.new(0, 15, 0, 15)
@@ -144,7 +135,7 @@ RadInput.Size = UDim2.new(0, 80, 0, 24)
 RadInput.Position = UDim2.new(1, -100, 0, 18)
 RadInput.BackgroundColor3 = Color3.fromRGB(32, 33, 42)
 RadInput.Font = Enum.Font.GothamBold
-RadInput.Text = "15"
+RadInput.Text = "16"
 RadInput.TextColor3 = Color3.fromRGB(255, 255, 255)
 RadInput.TextSize = 11
 RadInput.ZIndex = 6
@@ -154,7 +145,6 @@ local RadCorner = Instance.new("UICorner")
 RadCorner.CornerRadius = UDim.new(0, 4)
 RadCorner.Parent = RadInput
 
--- Настройки Ways
 local WayLabel = Instance.new("TextLabel")
 WayLabel.Size = UDim2.new(0, 100, 0, 30)
 WayLabel.Position = UDim2.new(0, 15, 0, 55)
@@ -182,7 +172,6 @@ local WayCorner = Instance.new("UICorner")
 WayCorner.CornerRadius = UDim.new(0, 4)
 WayCorner.Parent = WayButton
 
--- Переключатель Визуала
 local VisLabel = Instance.new("TextLabel")
 VisLabel.Size = UDim2.new(0, 100, 0, 30)
 VisLabel.Position = UDim2.new(0, 15, 0, 95)
@@ -210,7 +199,6 @@ local VisCorner = Instance.new("UICorner")
 VisCorner.CornerRadius = UDim.new(0, 4)
 VisCorner.Parent = VisButton
 
--- Текст подсказки клавиши скрытия
 local Info = Instance.new("TextLabel")
 Info.Size = UDim2.new(1, 0, 0, 20)
 Info.Position = UDim2.new(0, 0, 1, -22)
@@ -220,11 +208,6 @@ Info.Text = "[Insert] Показать / Скрыть софт"
 Info.TextColor3 = Color3.fromRGB(100, 105, 115)
 Info.TextSize = 9
 Info.Parent = MainFrame
-
-
--- ==========================================
--- КЛИК-ЛОГИКА ИНТЕРФЕЙСА СОВМЕСТИМАЯ С REAL EXECUTOR
--- ==========================================
 
 MainButton.MouseButton1Click:Connect(function()
     AAConfig.Enabled = not AAConfig.Enabled
@@ -283,11 +266,6 @@ UserInputService.InputBegan:Connect(function(input, processed)
     end
 end)
 
-
--- ==========================================
--- REAL-SAFE ДВИЖОК МАТРИЦЫ АНТИ-АИМА И КРУГА
--- ==========================================
-
 local visualParts = {}
 local function drawGreenCircle(centerPos, radius)
     if not AAConfig.VisualCircle or not AAConfig.Enabled then
@@ -298,3 +276,24 @@ local function drawGreenCircle(centerPos, radius)
     for i = 1, steps do
         if not visualParts[i] then
             local adorn = Instance.new("SphereHandleAdornment")
+            adorn.Color3 = Color3.fromRGB(50, 255, 50)
+            adorn.Radius = 0.25
+            adorn.AlwaysOnTop = true
+            adorn.ZIndex = 5
+            adorn.Adornee = workspace:WaitForChild("Terrain")
+            adorn.Parent = ScreenGui
+            visualParts[i] = adorn
+        end
+        local angle = (i / steps) * math.pi * 2
+        local xOffset = math.cos(angle) * radius
+        local zOffset = math.sin(angle) * radius
+        visualParts[i].CFrame = CFrame.new(centerPos + Vector3.new(xOffset, 0, zOffset))
+        visualParts[i].Visible = true
+    end
+end
+
+local virtualFlyPosition = nil
+
+-- ЧИСТЫЙ ФИЗИЧЕСКИЙ АНТИ-АИМ БЕЗ СЕТЕВЫХ СБОЕВ ДЕСИНКА
+RunService.Heartbeat:Connect(function()
+    local character = LocalPlayer.Character
